@@ -14,8 +14,10 @@ https://linear-algebra-project-1-jiz9apoycyrkssla5dxkwx.streamlit.app
 
 ## Run Locally
 
+```
 pip install -r requirements.txt
 streamlit run app.py
+```
 
 ## Group Members
 
