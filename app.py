@@ -9,18 +9,35 @@ import plotly.graph_objects as go
 import streamlit as st
 from PIL import Image, ImageDraw, ImageOps
 
-st.set_page_config(page_title="LinAlg Lab", page_icon="📐", layout="wide")
-NAVY, TEAL, VIOLET, ROSE, AMBER = "#12263f", "#0f766e", "#6d5bd0", "#e11d48", "#f59e0b"
+st.set_page_config(page_title="LinAlg Lab", layout="wide")
+NAVY, TEAL, VIOLET, ROSE, AMBER = "#0b2a5b", "#0ea5e9", "#2563eb", "#f97316", "#0ea5e9"
 st.markdown("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
-html, body, [class*="css"] {font-family:'Inter',sans-serif;}
-h1,h2,h3,h4 {color:#12263f; letter-spacing:-.02em; font-weight:800;}
-[data-testid="stSidebar"] {background:#eef2f7;}
-.hero {background:linear-gradient(120deg,#12263f,#0f766e); padding:2rem 2.3rem; border-radius:20px; margin-bottom:1.2rem;}
-.hero h1 {color:#fff; font-size:2.5rem; margin:0;} .hero p {color:#d7f3ef; font-size:1.08rem; margin:.4rem 0 0;}
-.card {border:1px solid #e2e8f0; border-radius:16px; padding:1rem 1.2rem; background:#fff; box-shadow:0 2px 10px rgba(18,38,63,.06);}
-.chip {display:inline-block; padding:.25rem .75rem; margin:.2rem; border-radius:999px; background:#ccfbf1; color:#115e59; font-size:.85rem; font-weight:600;}
-.av {width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg,#0f766e,#6d5bd0); color:#fff; font-weight:800; font-size:1.4rem; display:flex; align-items:center; justify-content:center; margin-bottom:.6rem;}
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap');
+html, body, [class*="css"], button, input, label {font-family:'Inter',sans-serif;}
+h1,h2,h3,h4 {font-family:'Manrope',sans-serif !important; color:#0b2a5b; letter-spacing:-.02em; font-weight:800;}
+.block-container {padding-top:2.4rem; max-width:1180px;}
+[data-testid="stSidebar"] {border-right:1px solid #d5e0f2;}
+.brand {display:flex; align-items:center; gap:.7rem; margin:.3rem 0 .2rem;}
+.brand b {font-family:'Manrope',sans-serif; font-size:1.3rem; color:#0b2a5b; letter-spacing:-.02em;}
+.brand-sub {color:#5b6b86; font-size:.84rem; margin-bottom:1.2rem;}
+.hero {background-color:#0b2a5b; background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px); background-size:36px 36px; border-radius:6px; border-bottom:4px solid #2563eb; padding:2.4rem 2.6rem; margin-bottom:1.6rem;}
+.eyebrow {color:#8fb4ff; font-size:.75rem; font-weight:600; letter-spacing:.15em; text-transform:uppercase; margin-bottom:.8rem;}
+.hero h1 {color:#fff; font-size:2.6rem; line-height:1.1; margin:0;}
+.hero p {color:#c9d9f5; font-size:1.05rem; max-width:44rem; margin:.8rem 0 0;}
+.stats {display:flex; gap:2.6rem; margin-top:1.6rem; padding-top:1.1rem; border-top:1px solid rgba(255,255,255,.18);}
+.stats b {display:block; color:#fff; font-family:'Manrope',sans-serif; font-size:1.7rem; line-height:1.1;}
+.stats span {color:#9db9e6; font-size:.74rem; text-transform:uppercase; letter-spacing:.09em;}
+.idx {color:#2563eb; font-weight:700; font-size:.78rem; letter-spacing:.14em; margin-bottom:.3rem;}
+.card-t {font-family:'Manrope',sans-serif; font-weight:800; font-size:1.15rem; line-height:1.3; color:#0b2a5b; min-height:2.6em; margin-bottom:.4rem;}
+.card-d {color:#4a5a75; font-size:.94rem; line-height:1.5; min-height:4.6em; margin:0 0 .8rem;}
+.sec {color:#2563eb; font-size:.76rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; margin:2.2rem 0 .3rem;}
+.chip {display:inline-block; padding:.28rem .7rem; margin:.18rem .25rem .18rem 0; border:1px solid #c5d6f2; border-radius:4px; background:#fff; color:#17356b; font-size:.84rem; font-weight:500;}
+.person {border:1px solid #d5e0f2; border-top:3px solid #2563eb; border-radius:6px; padding:1.2rem 1.3rem; background:#fff; min-height:290px;}
+.av {width:54px; height:54px; border-radius:50%; background:#0b2a5b; color:#fff; font-family:'Manrope',sans-serif; font-weight:800; font-size:1.3rem; display:flex; align-items:center; justify-content:center; margin-bottom:.8rem;}
+.person h4 {margin:0 0 .6rem; font-size:1.1rem;}
+.meta {display:flex; justify-content:space-between; gap:1rem; padding:.4rem 0; border-top:1px solid #e6edf9; font-size:.88rem; color:#5b6b86;}
+.meta b {color:#0b2a5b; font-weight:600; text-align:right;}
+.stButton>button {border-radius:4px; font-weight:600;}
 </style>""", unsafe_allow_html=True)
 
 PAGES = ["Home", "Vector Operations and Visualization", "Geometric Transformations", "Shortest Path (Java Island)"]
@@ -31,8 +48,14 @@ TEAM = [("Keyza Agney", "004202500147"), ("Nasywa Ika Mawaddah", "004202500110")
         ("Yahya Dheyab Al Ghunaimi", "004202500152")]
 
 
-def hero(t, s):
-    st.markdown(f'<div class="hero"><h1>{t}</h1><p>{s}</p></div>', unsafe_allow_html=True)
+EYE = {"Vector Operations and Visualization": "Menu 01 · Vectors", "Geometric Transformations": "Menu 02 · Matrices",
+       "Shortest Path Between Two Cities on Java Island": "Menu 03 · Graphs"}
+
+
+def hero(t, s, stats=None):
+    sx = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in stats) if stats else ""
+    st.markdown(f'<div class="hero"><div class="eyebrow">{EYE.get(t, "Linear Algebra · Final Project")}</div><h1>{t}</h1><p>{s}</p>'
+                + (f'<div class="stats">{sx}</div>' if sx else "") + '</div>', unsafe_allow_html=True)
 
 
 # ============================== VECTORS ==============================
@@ -155,7 +178,7 @@ def plot(tr, n, title):
         else:
             P = np.array(t["pts"], float).T
             if n == 2:
-                fig.add_trace(go.Scatter(x=list(P[0]) + [P[0][0]], y=list(P[1]) + [P[1][0]], fill="toself", fillcolor="rgba(109,91,208,.15)", line=dict(width=0), name="parallelogram"))
+                fig.add_trace(go.Scatter(x=list(P[0]) + [P[0][0]], y=list(P[1]) + [P[1][0]], fill="toself", fillcolor="rgba(37,99,235,.15)", line=dict(width=0), name="parallelogram"))
             else:
                 fig.add_trace(go.Mesh3d(x=P[0], y=P[1], z=P[2], i=[0, 0], j=[1, 2], k=[2, 3], color=VIOLET, opacity=.25, name="parallelogram"))
     rng = [-lim, lim]
@@ -348,10 +371,10 @@ def draw_graph(path_names):
     G = nx.Graph(); G.add_weighted_edges_from(EDGES)
     fig, ax = plt.subplots(figsize=(13, 6))
     nx.draw_networkx_edges(G, COORDS, ax=ax, width=1.2, edge_color="#555555")
-    nx.draw_networkx_nodes(G, COORDS, ax=ax, node_color="#4a90e2", node_size=170)
+    nx.draw_networkx_nodes(G, COORDS, ax=ax, node_color=VIOLET, node_size=170)
     if path_names:
-        nx.draw_networkx_edges(G, COORDS, edgelist=list(zip(path_names, path_names[1:])), edge_color="red", width=3.5, ax=ax)
-        nx.draw_networkx_nodes(G, COORDS, nodelist=path_names, node_color="red", node_size=210, ax=ax)
+        nx.draw_networkx_edges(G, COORDS, edgelist=list(zip(path_names, path_names[1:])), edge_color=ROSE, width=3.5, ax=ax)
+        nx.draw_networkx_nodes(G, COORDS, nodelist=path_names, node_color=ROSE, node_size=210, ax=ax)
     for c, (x, y) in COORDS.items():
         dn = c in ("Yogyakarta", "Malang")
         ax.text(x, y + (-0.14 if dn else 0.14), c, ha="center", va="top" if dn else "bottom", fontsize=9, fontweight="bold")
@@ -383,24 +406,36 @@ def goto(pg):
 
 
 def page_home():
-    hero("Linear Algebra, Visualized.", "An interactive laboratory for vector operations, geometric transformations and shortest routes across Java Island.")
-    desc = ["Enter 2D or 3D vectors and explore eight operations with formulas, step-by-step numbers and an interactive plot.",
-            "Upload an image and apply rotation, scaling, reflection, shearing or translation, with the exact matrix shown beside the result.",
-            "A weight matrix of 13 cities and Dijkstra's algorithm give the shortest road route between two cities."]
-    for c, t, d in zip(st.columns(3), PAGES[1:], desc):
-        with c:
-            st.markdown(f'<div class="card"><h4>{t}</h4><p>{d}</p></div>', unsafe_allow_html=True)
-            st.button("Open", key="o" + t, on_click=goto, args=(t,), width="stretch")
-    st.markdown("#### Eight vector operations"); st.markdown("".join(f'<span class="chip">{o}</span>' for o in OPS), unsafe_allow_html=True)
-    st.markdown("#### Five geometric transformations"); st.markdown("".join(f'<span class="chip">{o}</span>' for o in TRANS), unsafe_allow_html=True)
-    st.markdown("## The team")
-    st.write("Industrial Engineering students (Class M IE-2025, Group 08) who built this application for the Linear Algebra final project.")
+    hero("Linear Algebra, Visualized.", "An interactive laboratory for vector operations, geometric transformations and shortest routes across Java Island.",
+         [("8", "vector operations"), ("5", "transformations"), ("13", "cities on Java")])
+    info = [("01", PAGES[1], "Enter 2D or 3D vectors and explore eight operations with formulas, step-by-step numbers and an interactive plot."),
+            ("02", PAGES[2], "Upload an image and apply rotation, scaling, reflection, shearing or translation, with the exact matrix shown beside the result."),
+            ("03", PAGES[3], "A weight matrix of 13 cities and Dijkstra's algorithm give the shortest road route between two cities.")]
+    for c, (i_, t, d) in zip(st.columns(3), info):
+        with c.container(border=True, height=300):
+            st.markdown(f'<div class="idx">{i_}</div><div class="card-t">{t}</div><p class="card-d">{d}</p>', unsafe_allow_html=True)
+            st.button("Open", key="o" + t, on_click=goto, args=(t,), type="primary", width="stretch")
+    st.markdown('<div class="sec">Inside the laboratory</div>', unsafe_allow_html=True)
+    a, b = st.columns(2)
+    chips = lambda L: "".join(f'<span class="chip">{x}</span>' for x in L)
+    a.markdown("#### Eight vector operations"); a.markdown(chips(OPS), unsafe_allow_html=True)
+    b.markdown("#### Five geometric transformations"); b.markdown(chips(TRANS), unsafe_allow_html=True)
+    st.markdown('<div class="sec">The team</div>', unsafe_allow_html=True)
+    st.markdown("## Group 08 · Class 1")
+    st.write("Industrial Engineering students who built this application for the Linear Algebra final project.")
     for c, (n_, i_) in zip(st.columns(3), TEAM):
-        c.markdown(f'<div class="card"><div class="av">{n_[0]}</div><h4>{n_}</h4><p>Industrial Engineering · Batch 2025<br>Student ID <b>{i_}</b></p></div>', unsafe_allow_html=True)
+        c.markdown(f'<div class="person"><div class="av">{n_[0]}</div><h4>{n_}</h4>'
+                   f'<div class="meta"><span>Major</span><b>Industrial Engineering</b></div>'
+                   f'<div class="meta"><span>Batch</span><b>2025</b></div>'
+                   f'<div class="meta"><span>Class</span><b>1</b></div>'
+                   f'<div class="meta"><span>Student ID</span><b>{i_}</b></div></div>', unsafe_allow_html=True)
 
 
 st.session_state.setdefault("page", "Home")
-st.sidebar.markdown("## 📐 LINALG LAB\nAn interactive Linear Algebra laboratory")
+LOGO = ('<svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="5" fill="#0b2a5b"/>'
+        '<path d="M8 26V8M8 26H26" stroke="#8fb4ff" stroke-width="2" fill="none"/><path d="M8 26L23 11" stroke="#fff" stroke-width="2.4"/>'
+        '<path d="M26 9l-6.5 1.2 5.3 5.2z" fill="#fff"/></svg>')
+st.sidebar.markdown(f'<div class="brand">{LOGO}<b>LinAlg Lab</b></div><div class="brand-sub">Interactive Linear Algebra laboratory</div>', unsafe_allow_html=True)
 page = st.sidebar.radio("Navigate", PAGES, key="page")
-st.sidebar.caption("Group 08 · Industrial Engineering · President University")
+st.sidebar.caption("Group 08 · Class 1  \nIndustrial Engineering · President University")
 {"Home": page_home, PAGES[1]: page_vectors, PAGES[2]: page_transform, PAGES[3]: page_shortest}[page]()
