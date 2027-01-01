@@ -24,7 +24,7 @@ h1,h2,h3,h4 {font-family:'Manrope',sans-serif !important; color:#0b2a5b; letter-
 .eyebrow {color:#8fb4ff; font-size:.75rem; font-weight:600; letter-spacing:.15em; text-transform:uppercase; margin-bottom:.8rem;}
 .hero h1 {color:#fff; font-size:2.6rem; line-height:1.1; margin:0;}
 .hero p {color:#c9d9f5; font-size:1.05rem; max-width:44rem; margin:.8rem 0 0;}
-.stats {display:flex; gap:2.6rem; margin-top:1.6rem; padding-top:1.1rem; border-top:1px solid rgba(255,255,255,.18);}
+.stats {display:flex; flex-wrap:wrap; gap:1.4rem 2.6rem; margin-top:1.6rem; padding-top:1.1rem; border-top:1px solid rgba(255,255,255,.18);}
 .stats b {display:block; color:#fff; font-family:'Manrope',sans-serif; font-size:1.7rem; line-height:1.1;}
 .stats span {color:#9db9e6; font-size:.74rem; text-transform:uppercase; letter-spacing:.09em;}
 .idx {color:#2563eb; font-weight:700; font-size:.78rem; letter-spacing:.14em; margin-bottom:.3rem;}
@@ -38,6 +38,12 @@ h1,h2,h3,h4 {font-family:'Manrope',sans-serif !important; color:#0b2a5b; letter-
 .meta {display:flex; justify-content:space-between; gap:1rem; padding:.4rem 0; border-top:1px solid #e6edf9; font-size:.88rem; color:#5b6b86;}
 .meta b {color:#0b2a5b; font-weight:600; text-align:right;}
 .stButton>button {border-radius:4px; font-weight:600;}
+.hero.sm {padding:1.5rem 2rem; margin-bottom:1.2rem;} .hero.sm h1 {font-size:2rem;} .hero.sm p {font-size:.98rem; margin-top:.5rem;}
+.step {display:flex; align-items:center; font-family:'Manrope',sans-serif; font-weight:800; color:#0b2a5b; font-size:1.02rem; margin:1.1rem 0 .3rem;}
+.step span {background:#0b2a5b; color:#fff; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:.78rem; margin-right:.6rem;}
+[data-testid="stSidebar"] [role="radiogroup"] label {padding:.3rem .6rem; border-radius:4px;}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {background:#fff;}
+.foot {margin-top:2.6rem; padding-top:1rem; border-top:1px solid #d5e0f2; color:#5b6b86; font-size:.84rem;}
 </style>""", unsafe_allow_html=True)
 
 PAGES = ["Home", "Vector Operations and Visualization", "Geometric Transformations", "Shortest Path (Java Island)"]
@@ -54,7 +60,7 @@ EYE = {"Vector Operations and Visualization": "Menu 01 · Vectors", "Geometric T
 
 def hero(t, s, stats=None):
     sx = "".join(f"<div><b>{a}</b><span>{b}</span></div>" for a, b in stats) if stats else ""
-    st.markdown(f'<div class="hero"><div class="eyebrow">{EYE.get(t, "Linear Algebra · Final Project")}</div><h1>{t}</h1><p>{s}</p>'
+    st.markdown(f'<div class="hero{"" if stats else " sm"}"><div class="eyebrow">{EYE.get(t, "Linear Algebra · Final Project")}</div><h1>{t}</h1><p>{s}</p>'
                 + (f'<div class="stats">{sx}</div>' if sx else "") + '</div>', unsafe_allow_html=True)
 
 
@@ -154,6 +160,12 @@ def compute(op, A, B, k):
                     tr=[V(Z, A, "A", NAVY), V(Z, B, "B", VIOLET), V(Z, R, "proj of A on B", AMBER, w=6), V(R, A - R, "A - proj (perpendicular to B)", ROSE, True, 3)])
 
 
+def style(fig):
+    fig.update_layout(font=dict(family="Inter, sans-serif", color="#0f2342"), paper_bgcolor="rgba(0,0,0,0)")
+    fig.update_xaxes(gridcolor="#dbe6f7", zerolinecolor="#9fb3d1"); fig.update_yaxes(gridcolor="#dbe6f7", zerolinecolor="#9fb3d1")
+    return fig
+
+
 def plot(tr, n, title):
     pts = [np.zeros(n)] + [t["o"] + t["v"] for t in tr if t["k"] == "vec"] + [np.array(q, float) for t in tr if t["k"] != "vec" for q in t["pts"]]
     lim = max(1.0, float(np.abs(np.array(pts)).max())) * 1.2
@@ -188,7 +200,7 @@ def plot(tr, n, title):
         ax = lambda s: dict(range=rng, title=s)
         fig.update_layout(scene=dict(xaxis=ax("x"), yaxis=ax("y"), zaxis=ax("z"), aspectmode="cube"))
     fig.update_layout(title=title, height=540, template="plotly_white", margin=dict(l=10, r=10, t=50, b=10), legend=dict(orientation="h", y=-0.12))
-    return fig
+    return style(fig)
 
 
 def vec_inputs(name, n, default):
@@ -218,10 +230,13 @@ def page_vectors():
     c2.plotly_chart(plot(r["tr"], dim, op + " (" + str(dim) + "D)"), width="stretch")
     with st.container(border=True):
         st.subheader(op + ": calculation")
-        st.markdown("**1 · Formula**"); st.latex(r["F"])
-        st.markdown("**2 · Numerical calculation**"); st.latex(r["S"])
-        st.markdown("**3 · Result**"); st.latex(r["R"])
-        st.markdown("**4 · Interpretation**"); st.write(r["note"])
+        step = lambda i, t: st.markdown(f'<div class="step"><span>{i}</span>{t}</div>', unsafe_allow_html=True)
+        step(1, "Formula"); st.latex(r["F"])
+        step(2, "Numerical calculation"); st.latex(r["S"])
+        step(3, "Result")
+        with st.container(border=True):
+            st.latex(r["R"])
+        step(4, "Interpretation"); st.write(r["note"])
 
 
 # ============================ TRANSFORMS ============================
@@ -268,7 +283,7 @@ def apply(img, Mx):
 
 def page_transform():
     hero("Geometric Transformations", "Upload an image, pick a transformation and tune its parameters. Every pixel is moved by a matrix, shown next to the result.")
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3 = st.container(border=True).columns(3)
     with c1:
         st.markdown("##### 1. Image")
         up = st.file_uploader("Upload a PNG, JPG or JPEG image", type=["png", "jpg", "jpeg"])
@@ -329,7 +344,7 @@ def page_transform():
         for P, n_, c in ((C, "Original frame", NAVY), (T, "Transformed frame", VIOLET)):
             P = np.vstack([P, P[:1]]); fig.add_trace(go.Scatter(x=P[:, 0], y=P[:, 1], mode="lines+markers", name=n_, line=dict(color=c, width=3)))
         fig.update_layout(template="plotly_white", height=360, margin=dict(l=10, r=10, t=10, b=10), xaxis=dict(title="x (px)"), yaxis=dict(title="y (px, up)", scaleanchor="x"), legend=dict(orientation="h", y=-0.2))
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(style(fig), width="stretch")
 
 
 # ============================ SHORTEST PATH ============================
@@ -412,7 +427,7 @@ def page_home():
             ("02", PAGES[2], "Upload an image and apply rotation, scaling, reflection, shearing or translation, with the exact matrix shown beside the result."),
             ("03", PAGES[3], "A weight matrix of 13 cities and Dijkstra's algorithm give the shortest road route between two cities.")]
     for c, (i_, t, d) in zip(st.columns(3), info):
-        with c.container(border=True, height=300):
+        with c.container(border=True, height=272):
             st.markdown(f'<div class="idx">{i_}</div><div class="card-t">{t}</div><p class="card-d">{d}</p>', unsafe_allow_html=True)
             st.button("Open", key="o" + t, on_click=goto, args=(t,), type="primary", width="stretch")
     st.markdown('<div class="sec">Inside the laboratory</div>', unsafe_allow_html=True)
@@ -429,6 +444,7 @@ def page_home():
                    f'<div class="meta"><span>Batch</span><b>2025</b></div>'
                    f'<div class="meta"><span>Class</span><b>1</b></div>'
                    f'<div class="meta"><span>Student ID</span><b>{i_}</b></div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="foot">Linear Algebra Final Project · Group 08 · Class 1 · Industrial Engineering, President University · 2026</div>', unsafe_allow_html=True)
 
 
 st.session_state.setdefault("page", "Home")
