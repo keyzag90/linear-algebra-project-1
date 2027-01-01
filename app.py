@@ -411,7 +411,7 @@ def page_shortest():
     c1, c2 = st.columns(2)
     s = c1.selectbox("Origin city", CITIES, index=CITIES.index("Jakarta")); e = c2.selectbox("Destination city", CITIES, index=CITIES.index("Banyuwangi"))
     W = build_matrix(); names = []
-    if st.button("Find shortest route"):
+    if st.button("Find shortest route", type="primary"):
         if s == e:
             st.warning("Origin and destination are the same. Please choose different cities.")
         else:
@@ -419,7 +419,10 @@ def page_shortest():
             st.success(" → ".join(names)); st.metric("Total distance (km)", f"{tot:,.0f}")
     st.pyplot(draw_graph(names))
     with st.expander("View weight matrix (km)"):
-        st.dataframe(pd.DataFrame(W, index=CITIES, columns=CITIES))
+        st.caption("Blue cells are direct road connections; 0 means no direct road.")
+        matrix = pd.DataFrame(W, index=CITIES, columns=CITIES)
+        cell = lambda v: "background-color: #cfe0ff; color: #0b2a5b; font-weight: 700" if v else "color: #a3adc2"
+        st.dataframe(matrix.style.map(cell).format("{:.0f}"), height=495)
 
 
 # ================================ HOME ================================
