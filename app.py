@@ -432,7 +432,9 @@ def avatar(name, sid):
     for ext in ("jpg", "jpeg", "png"):
         path = Path(__file__).parent / "photos" / f"{sid}.{ext}"
         if path.exists():
-            img = ImageOps.fit(ImageOps.exif_transpose(Image.open(path)).convert("RGB"), (240, 240))
+            img = ImageOps.fit(ImageOps.exif_transpose(Image.open(path)).convert("RGB"), (400, 400))
+            # zoom in on the face (upper middle): (left, top, right, bottom)
+            img = img.crop((60, 5, 340, 285)).resize((240, 240))
             buf = io.BytesIO(); img.save(buf, "JPEG", quality=90)
             data = base64.b64encode(buf.getvalue()).decode()
             return f'<img class="av" src="data:image/jpeg;base64,{data}" alt="{name}">'
