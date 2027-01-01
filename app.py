@@ -330,7 +330,7 @@ def page_transform():
     q1, q2 = st.columns(2)
     with q1.container(border=True):
         st.markdown("#### Parameters")
-        st.table(pd.DataFrame({"Parameter": list(par), "Value": [str(v) for v in par.values()]}).set_index("Parameter"))
+        st.dataframe(pd.DataFrame({"Parameter": list(par), "Value": [str(v) for v in par.values()]}), hide_index=True, width="stretch")
     with q2.container(border=True):
         st.markdown("#### Transformation matrix")
         st.latex(GEN[t])
