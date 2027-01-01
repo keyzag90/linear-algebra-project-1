@@ -57,8 +57,7 @@ PAGES = ["Home", "Vector Operations and Visualization", "Geometric Transformatio
 OPS = ["Vector Addition", "Vector Subtraction", "Scalar Multiplication", "Dot Product", "Cross Product",
        "Vector Magnitude", "Angle Between Two Vectors", "Vector Projection"]
 TRANS = ["Rotation", "Scaling", "Reflection", "Shearing", "Translation"]
-TEAM = [("Keyza Agney", "004202500147"), ("Nasywa Ika Mawaddah", "004202500110"),
-        ("Yahya Dheyab Al Ghunaimi", "004202500152")]
+TEAM = [("Keyza Agney", "004202500147"), ("Nasywa Ika Mawaddah", "004202500110")]
 
 
 EYE = {"Vector Operations and Visualization": "Menu 01 · Vectors", "Geometric Transformations": "Menu 02 · Matrices",
@@ -437,6 +436,8 @@ def avatar(name, sid):
         if path.exists():
             img = ImageOps.fit(ImageOps.exif_transpose(Image.open(path)).convert("RGB"), (240, 240),
                                centering=(0.5, 0.3 if sid == "004202500147" else 0.5))  # Keyza: keep more space above the head
+            if sid == "004202500110":  # Nasywa: zoom in about 1.25x to match Keyza
+                img = img.crop((20, 5, 212, 197)).resize((240, 240))
             buf = io.BytesIO(); img.save(buf, "JPEG", quality=90)
             data = base64.b64encode(buf.getvalue()).decode()
             return f'<img class="av" src="data:image/jpeg;base64,{data}" alt="{name}">'
@@ -461,7 +462,7 @@ def page_home():
     st.markdown('<div class="sec">The team</div>', unsafe_allow_html=True)
     st.markdown("## Group 08 · Class 1")
     st.write("Industrial Engineering students who built this application for the Linear Algebra final project.")
-    for c, (n_, i_) in zip(st.columns(3), TEAM):
+    for c, (n_, i_) in zip(st.columns(len(TEAM)), TEAM):
         c.markdown(f'<div class="person">{avatar(n_, i_)}<h4>{n_}</h4>'
                    f'<div class="meta"><span>Major</span><b>Industrial Engineering</b></div>'
                    f'<div class="meta"><span>Batch</span><b>2025</b></div>'
