@@ -7,3 +7,5 @@ textColor = "#0f2342"
 
 [theme.sidebar]
 backgroundColor = "#e8effb"
+dataframeHeaderBackgroundColor = "#dbe6fd"
+dataframeHeaderTextColor = "#17356b"
