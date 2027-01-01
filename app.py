@@ -1,5 +1,7 @@
+import base64
 import heapq
 import io
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -9,7 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from PIL import Image, ImageDraw, ImageOps
 
-st.set_page_config(page_title="LinAlg Lab", layout="wide")
+st.set_page_config(page_title="Linear Algebra Lab", layout="wide")
 NAVY, TEAL, VIOLET, ROSE, AMBER = "#0b2a5b", "#0ea5e9", "#2563eb", "#f97316", "#0ea5e9"
 st.markdown("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap');
@@ -33,7 +35,7 @@ h1,h2,h3,h4 {font-family:'Manrope',sans-serif !important; color:#0b2a5b; letter-
 .sec {color:#2563eb; font-size:.76rem; font-weight:700; letter-spacing:.15em; text-transform:uppercase; margin:2.2rem 0 .3rem;}
 .chip {display:inline-block; padding:.28rem .7rem; margin:.18rem .25rem .18rem 0; border:1px solid #c5d6f2; border-radius:4px; background:#fff; color:#17356b; font-size:.84rem; font-weight:500;}
 .person {border:1px solid #d5e0f2; border-top:3px solid #2563eb; border-radius:6px; padding:1.2rem 1.3rem; background:#fff; min-height:290px;}
-.av {width:54px; height:54px; border-radius:50%; background:#0b2a5b; color:#fff; font-family:'Manrope',sans-serif; font-weight:800; font-size:1.3rem; display:flex; align-items:center; justify-content:center; margin-bottom:.8rem;}
+.av {width:80px; height:80px; object-fit:cover; border-radius:50%; background:#0b2a5b; color:#fff; font-family:'Manrope',sans-serif; font-weight:800; font-size:1.3rem; display:flex; align-items:center; justify-content:center; margin-bottom:.8rem;}
 .person h4 {margin:0 0 .6rem; font-size:1.1rem;}
 .meta {display:flex; justify-content:space-between; gap:1rem; padding:.4rem 0; border-top:1px solid #e6edf9; font-size:.88rem; color:#5b6b86;}
 .meta b {color:#0b2a5b; font-weight:600; text-align:right;}
@@ -44,6 +46,11 @@ h1,h2,h3,h4 {font-family:'Manrope',sans-serif !important; color:#0b2a5b; letter-
 [data-testid="stSidebar"] [role="radiogroup"] label {padding:.3rem .6rem; border-radius:4px;}
 [data-testid="stSidebar"] [role="radiogroup"] label:hover {background:#fff;}
 .foot {margin-top:2.6rem; padding-top:1rem; border-top:1px solid #d5e0f2; color:#5b6b86; font-size:.84rem;}
+.chip {background:#e0ebff; border-color:#bfd3fb; color:#1e3a8a;}
+[data-testid="stSidebar"] [role="radiogroup"] label {width:100%;}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {background:#dbe6fd;}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:#2563eb;}
+[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {color:#fff; font-weight:600;}
 </style>""", unsafe_allow_html=True)
 
 PAGES = ["Home", "Vector Operations and Visualization", "Geometric Transformations", "Shortest Path (Java Island)"]
@@ -337,7 +344,7 @@ def page_transform():
                                    "Original (x, y)": [f"({x:.1f}, {y:.1f})" for x, y in C],
                                    "Transformed (x', y')": [f"({x:.1f}, {y:.1f})" for x, y in T]}), hide_index=True, width="stretch")
         with st.expander("Why homogeneous coordinates?"):
-            st.write("Rotation, scaling, reflection and shearing are linear: a 2 x 2 matrix maps (x, y) to (x', y') and keeps the origin fixed. Translation moves the origin, so no 2 x 2 matrix can represent it. Writing each point as (x, y, 1) lets a 3 x 3 matrix do it, with tx and ty in the last column. This app uses 3 x 3 matrices for every transformation. Coordinates are centred on the image: x points right, y points up, and positive angles turn counter-clockwise.")
+            st.write("Rotation, scaling, reflection and shearing are linear: a 2 x 2 matrix maps (x, y) to (x', y') and keeps the origin fixed.\n\nTranslation moves the origin, so no 2 x 2 matrix can represent it. Writing each point as (x, y, 1) lets a 3 x 3 matrix do it, with tx and ty in the last column.\n\nThis app uses 3 x 3 matrices for every transformation. Coordinates are centred on the image: x points right, y points up, and positive angles turn counter-clockwise.")
     with d2.container(border=True):
         st.markdown("#### Coordinate-plane view")
         fig = go.Figure()
@@ -420,6 +427,18 @@ def goto(pg):
     st.session_state["page"] = pg
 
 
+def avatar(name, sid):
+    """Photo from photos/<Student ID>.jpg, .jpeg or .png; the initial if there is none."""
+    for ext in ("jpg", "jpeg", "png"):
+        path = Path(__file__).parent / "photos" / f"{sid}.{ext}"
+        if path.exists():
+            img = ImageOps.fit(ImageOps.exif_transpose(Image.open(path)).convert("RGB"), (240, 240))
+            buf = io.BytesIO(); img.save(buf, "JPEG", quality=90)
+            data = base64.b64encode(buf.getvalue()).decode()
+            return f'<img class="av" src="data:image/jpeg;base64,{data}" alt="{name}">'
+    return f'<div class="av">{name[0]}</div>'
+
+
 def page_home():
     hero("Linear Algebra, Visualized.", "An interactive laboratory for vector operations, geometric transformations and shortest routes across Java Island.",
          [("8", "vector operations"), ("5", "transformations"), ("13", "cities on Java")])
@@ -439,7 +458,7 @@ def page_home():
     st.markdown("## Group 08 · Class 1")
     st.write("Industrial Engineering students who built this application for the Linear Algebra final project.")
     for c, (n_, i_) in zip(st.columns(3), TEAM):
-        c.markdown(f'<div class="person"><div class="av">{n_[0]}</div><h4>{n_}</h4>'
+        c.markdown(f'<div class="person">{avatar(n_, i_)}<h4>{n_}</h4>'
                    f'<div class="meta"><span>Major</span><b>Industrial Engineering</b></div>'
                    f'<div class="meta"><span>Batch</span><b>2025</b></div>'
                    f'<div class="meta"><span>Class</span><b>1</b></div>'
@@ -451,7 +470,7 @@ st.session_state.setdefault("page", "Home")
 LOGO = ('<svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="5" fill="#0b2a5b"/>'
         '<path d="M8 26V8M8 26H26" stroke="#8fb4ff" stroke-width="2" fill="none"/><path d="M8 26L23 11" stroke="#fff" stroke-width="2.4"/>'
         '<path d="M26 9l-6.5 1.2 5.3 5.2z" fill="#fff"/></svg>')
-st.sidebar.markdown(f'<div class="brand">{LOGO}<b>LinAlg Lab</b></div><div class="brand-sub">Interactive Linear Algebra laboratory</div>', unsafe_allow_html=True)
+st.sidebar.markdown(f'<div class="brand">{LOGO}<b>Linear Algebra Lab</b></div><div class="brand-sub">Interactive Linear Algebra laboratory</div>', unsafe_allow_html=True)
 page = st.sidebar.radio("Navigate", PAGES, key="page")
 st.sidebar.caption("Group 08 · Class 1  \nIndustrial Engineering · President University")
 {"Home": page_home, PAGES[1]: page_vectors, PAGES[2]: page_transform, PAGES[3]: page_shortest}[page]()
