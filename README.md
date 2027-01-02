@@ -5,8 +5,8 @@ Interactive web application built with Python and Streamlit for the Linear Algeb
 ## Features
 
 - **Shortest Path Between Two Cities on Java Island** (completed): the road network of 13 cities is stored as a weight matrix, and Dijkstra's algorithm finds the shortest route and total distance, with a graph visualization.
-- **Vector Operations and Visualization** (in progress)
-- **Geometric Transformations** (in progress)
+- **Vector Operations and Visualization** (completed)
+- **Geometric Transformations** (completed)
 
 ## Live App
 
@@ -25,4 +25,4 @@ streamlit run app.py
 |---|---|
 | 004202500147 | Keyza Agney |
 | 004202500110 | Nasywa Ika Mawaddah |
-| 004202500152 | Yahya Dheyab Al Ghunaimi |
+
